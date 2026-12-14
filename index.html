@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InnovEd — Register Your Institution</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- ============ INNOVED PORTAL: single file, no build step ============
+ EDIT HERE: API_URL = your deployed Apps Script web-app URL (ends /exec).
+ Registration = this page. Admin dashboard = this page + #admin  (key is checked on the server).
+ To add/change a form field: edit the SECTIONS array below. Field keys MUST match Code.gs headers. -->
+<style>
+:root{--ink:#1b1840;--bg:#f6f2ff;--card:#ffffffcc;--mut:#6b6890;--line:#ddd6f5;--ok:#12a47a;--bad:#e0345a;--a:#7c5cff;--gold:#ffb020}
+@media(prefers-color-scheme:dark){:root{--ink:#f1efff;--bg:#0b0820;--card:#171233cc;--mut:#a39fcf;--line:#2f2860}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.35;z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+body:before{background:radial-gradient(#7c5cff,#ff5c8a);top:-25vmax;left:-15vmax}
+body:after{background:radial-gradient(#00c2a8,#2d9bff);bottom:-25vmax;right:-15vmax;animation-delay:-9s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15) rotate(40deg)}}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:.2em 0}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 90px;position:relative}
+.brand{letter-spacing:.28em;font-weight:700;font-size:.75rem;background:linear-gradient(90deg,#7c5cff,#ff5c8a,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{padding:48px 0 24px;position:relative;animation:up .8s both}
+.hero h1{font-size:clamp(2.3rem,7vw,4rem);line-height:1.05;font-weight:700}
+.hero h1 em{font-style:italic;background:linear-gradient(90deg,#7c5cff,#ff5c8a,#ffb020,#00c2a8,#7c5cff);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300%}}
+.hero p{color:var(--mut);max-width:540px;font-size:1.05rem}
+.fl{position:absolute;padding:8px 14px;border-radius:99px;font-weight:600;font-size:.8rem;color:#fff;box-shadow:0 10px 30px #0003;animation:bob 5s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{transform:translateY(-14px) rotate(3deg)}}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0}
+.steps{display:flex;gap:10px;justify-content:space-between;margin:22px 0;position:relative}
+.steps:before{content:"";position:absolute;left:18px;right:18px;top:50%;height:3px;background:var(--line);z-index:0;border-radius:3px}
+.steps b{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);font-size:1.05rem;transition:.4s;cursor:default;backdrop-filter:blur(8px)}
+.steps b.dn{background:var(--c);border-color:var(--c);color:#fff;cursor:pointer}
+.steps b.cur{border-color:var(--c);transform:scale(1.25);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 25%,transparent),0 8px 24px color-mix(in srgb,var(--c) 50%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px transparent,0 8px 24px color-mix(in srgb,var(--c) 50%,transparent)}}
+.card{--mx:50%;--my:0;position:relative;overflow:hidden;background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--line);border-top:4px solid var(--a);border-radius:26px;padding:28px;box-shadow:0 20px 60px color-mix(in srgb,var(--a) 22%,transparent);animation:slide .5s cubic-bezier(.2,.9,.3,1) both}
+.card:before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--a) 16%,transparent),transparent 60%);pointer-events:none}
+.card h2{font-size:1.9rem;background:linear-gradient(90deg,var(--ink),var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid{display:grid;gap:16px;grid-template-columns:1fr;position:relative}@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}.full{grid-column:1/-1}}
+label{font-size:.82rem;font-weight:600;display:block;margin-bottom:5px;color:var(--mut);letter-spacing:.02em}label b{color:var(--bad)}
+input,select,textarea{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 70%,transparent);color:inherit;font:inherit;transition:.25s}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--a) 50%,var(--line))}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 22%,transparent);transform:translateY(-1px)}
+.err{border-color:var(--bad)!important}.em{color:var(--bad);font-size:.78rem;min-height:1em}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg span,.chip{padding:9px 16px;border:2px solid var(--line);border-radius:99px;cursor:pointer;font-size:.9rem;font-weight:500;transition:.25s;user-select:none}
+.seg span:hover,.chip:hover{transform:translateY(-2px) scale(1.04);border-color:var(--a)}
+.seg span.on,.chip.on{background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 55%,#ff5c8a));color:#fff;border-color:transparent;animation:pop .35s;box-shadow:0 6px 18px color-mix(in srgb,var(--a) 45%,transparent)}
+@keyframes pop{40%{transform:scale(1.15)}}
+.nav{display:flex;justify-content:space-between;margin-top:26px;position:relative}
+button{position:relative;overflow:hidden;font:inherit;font-weight:700;padding:14px 28px;border-radius:99px;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--a,#7c5cff),#ff5c8a);box-shadow:0 10px 28px color-mix(in srgb,var(--a,#7c5cff) 45%,transparent);transition:.25s}
+button:hover{transform:translateY(-3px) scale(1.03)}button:active{transform:scale(.97)}
+button.g{background:transparent;border:2px solid var(--line);color:inherit;box-shadow:none}button:disabled{opacity:.45;pointer-events:none}
+button:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff5 50%,transparent 70%);transform:translateX(-100%);transition:.6s}button:hover:after{transform:translateX(100%)}
+.note{font-size:.8rem;color:var(--mut)}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}tr:hover td{background:color-mix(in srgb,var(--a) 8%,transparent)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0}
+.stat{padding:18px;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 12px 30px #0003;transition:.3s;animation:up .6s both}.stat:hover{transform:translateY(-6px) rotate(-1deg)}
+.stat:nth-child(1){--c1:#7c5cff;--c2:#4d8bff}.stat:nth-child(2){--c1:#ffb020;--c2:#ff7a45}.stat:nth-child(3){--c1:#2d9bff;--c2:#00c2a8}.stat:nth-child(4){--c1:#12a47a;--c2:#7be0a8}.stat:nth-child(5){--c1:#ff5c8a;--c2:#b45cff}.stat:nth-child(6){--c1:#1b1840;--c2:#5b4bd6}
+.stat b{font:700 2rem Fraunces,serif;display:block}.ov{overflow-x:auto}
+canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:50}
+@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1}}@keyframes slide{from{opacity:0;transform:translateX(30px) scale(.98)}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+
+/* ===== HIGH-GRAPHICS LAYER ===== */
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--ang:360deg}}@keyframes dr{to{stroke-dashoffset:0}}
+.card:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ang),transparent 55%,var(--a),#fff8,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;animation:spin 5s linear infinite}
+.card{transition:transform .15s ease-out;will-change:transform}
+.hero #globe{position:absolute;right:-30px;top:-10px;width:min(400px,64vw);height:auto;z-index:0;filter:drop-shadow(0 0 40px #7c5cff88);opacity:.95}
+.hero>*:not(.fl):not(canvas){position:relative;z-index:1}
+#cur{position:fixed;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;border:2px solid #fff;mix-blend-mode:difference;pointer-events:none;z-index:60;transition:transform .12s ease-out,width .25s,height .25s,margin .25s}
+#cur.big{width:70px;height:70px;margin:-15px 0 0 -15px;background:#fff3}
+@media(hover:none){#cur{display:none}}
+button{transition:transform .2s ease-out,box-shadow .25s}
+/* fixes: italic gradient headline no longer clipped; simple dot cursor */
+.hero h1 em{display:inline;padding:0 .18em 0 .06em;margin:0 -.12em 0 -.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#cur{width:12px;height:12px;left:-6px;top:-6px;border:0;border-radius:50%;background:#7c5cff;mix-blend-mode:normal;opacity:0;transition:transform .08s ease-out,opacity .2s}
+#cur.big{width:12px;height:12px;margin:0;background:#7c5cff}
+.rv{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;position:relative}.rh{display:flex;justify-content:space-between;margin-bottom:6px}.rh a,.pl a{color:var(--a);font-weight:600}
+.rr{display:flex;gap:12px;justify-content:space-between;padding:6px 0;border-top:1px dashed var(--line);font-size:.88rem}.rr span{color:var(--mut)}.rr b{text-align:right;max-width:60%;word-break:break-word}.pl a{display:block;padding:8px 0}
+.tcl{color:var(--a);font-weight:600;text-decoration:underline}
+.md{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#0009;backdrop-filter:blur(6px);padding:14px;animation:up .3s both}
+.mp{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:22px;max-width:780px;width:100%;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px #0007}
+.mh,.mf{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line)}.mf{border:0;border-top:1px solid var(--line);justify-content:flex-end}.mh button,.mf button{padding:9px 20px}
+.mb{overflow:auto;padding:4px 22px 14px;font-size:.92rem;line-height:1.65}.mb h2{font:700 1.1rem Fraunces,Georgia,serif;color:#7c5cff;margin:1.5em 0 .3em;padding-top:.7em;border-top:1px solid var(--line)}.mb li{margin:.35em 0}.mb p.u{color:var(--mut)}
+#cur{z-index:200}
+.mb h3{font:700 .98rem Inter,system-ui,sans-serif;margin:1.3em 0 .3em}.mb h4{font-weight:600;font-size:.92rem;margin:1em 0 .2em;color:var(--mut)}.mb h2{margin-top:2.4em}
+/* ===== RESPONSIVE (phones, tablets, laptops) ===== */
+input[type=checkbox]{width:22px!important;height:22px;flex:none;accent-color:var(--a);margin-top:2px}
+label:has(>input[type=checkbox]){display:flex;gap:12px;align-items:flex-start;line-height:1.5}
+.rh a{padding:6px 10px;margin:-6px -10px}.nav{gap:10px;flex-wrap:wrap}
+@media(max-width:640px){
+ .wrap{padding:14px 12px 70px}.card{padding:18px 16px;border-radius:20px}.card h2{font-size:1.5rem}
+ .hero{padding:26px 0 14px}.fl{display:none}.hero #globe{width:92vw;right:-34vw;top:30px;opacity:.38;filter:none}
+ .hero button,.nav button{width:100%}.nav{flex-direction:column-reverse}.nav button{padding:14px 18px}
+ .steps b{width:34px;height:34px;font-size:.9rem}.steps:before{left:14px;right:14px}
+ .stats{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat b{font-size:1.6rem}
+ .rr{flex-direction:column;gap:2px}.rr b{text-align:left;max-width:100%}
+ .md{padding:0;place-items:end stretch}.mp{max-height:94dvh;border-radius:22px 22px 0 0}.mb{padding:4px 16px 14px}.mf button,.mh button{flex:1}
+}
+@media(hover:none){button:hover{transform:none}.stat:hover{transform:none}}
+.mb>h2:first-of-type{margin-top:.5em;border-top:0;padding-top:0}.mf button{white-space:nowrap}
+/* front page: centred, balanced top and bottom space */
+.wrap{padding-top:36px}
+.hero{min-height:calc(100dvh - 140px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:56px 0}
+.hero h1{margin:.25em 0 .35em}.hero p{margin:.4em 0 1.4em}.hero .pills{margin-top:28px}
+@media(max-width:640px){.wrap{padding-top:44px}.hero{min-height:calc(100dvh - 120px);padding:48px 0 56px}.hero button{width:100%}}
+</style></head><body><div class="wrap" id="app"></div>
+<template id=tc>
+<!-- EDIT HERE: popup content (Terms, Privacy, Data Usage, Programme Guidelines).  -->
+<h2>TERMS &amp; CONDITIONS</h2>
+<p class=u>Last Updated: 14-12-2026</p>
+<p>Welcome to InnovEd!</p>
+<p>InnovEd is committed to creating a safe, inclusive, innovative and engaging learning environment where students can explore their interests, develop practical skills and transform their ideas into meaningful outcomes.</p>
+<p>These Terms &amp; Conditions establish the guidelines governing the use of InnovEd's website, registration portal, educational programmes, workshops, events and associated services.</p>
+<p>Our objective is to maintain transparency, protect the interests of InnovEd and participating institutions, safeguard students, respect intellectual property and ensure responsible participation.</p>
+<p>By submitting an institutional registration application or participating in an InnovEd programme, the institution and its authorised representatives agree to comply with the applicable terms and policies.</p>
+<h3>1. ACCEPTANCE OF TERMS</h3>
+<ol>
+<li>By accessing the InnovEd website or submitting a registration application, you acknowledge that you have read and understood these Terms &amp; Conditions.</li>
+<li>The person submitting an institutional application confirms that they are authorised to represent the institution.</li>
+<li>These Terms apply to the use of InnovEd's website, registration services and programmes, subject to any separate written agreement.</li>
+<li>If you do not agree with these Terms, you should not proceed with the relevant registration or use of services.</li>
+</ol>
+<h3>2. REGISTRATION AND INSTITUTIONAL INFORMATION</h3>
+<ol>
+<li>Institutions must provide accurate, complete and authentic information during registration.</li>
+<li>The applicant is responsible for ensuring that the information submitted is authorised by the institution.</li>
+<li>InnovEd reserves the right to seek clarification, request corrections or decline an application containing misleading, inaccurate or incomplete information.</li>
+<li>Submission of an application does not automatically establish a formal partnership, contractual relationship or confirmed programme participation.</li>
+<li>InnovEd may contact the institution using the contact information provided during registration.</li>
+</ol>
+<h3>3. SAFE, INCLUSIVE AND RESPECTFUL ENVIRONMENT</h3>
+<p>InnovEd is committed to maintaining a safe and respectful environment for all participants.</p>
+<ol>
+<li>Discrimination, harassment, bullying, intimidation, exploitation or any form of inappropriate behaviour will not be tolerated.</li>
+<li>Every student, educator, institutional representative and programme participant must be treated with dignity and respect.</li>
+<li>Participants must follow the safety instructions and behavioural guidelines communicated during activities.</li>
+<li>InnovEd reserves the right to restrict or discontinue the participation of individuals engaging in serious misconduct.</li>
+<li>Any safeguarding concern or inappropriate incident should be reported promptly to the designated programme representative.</li>
+<li>Institutions are expected to maintain appropriate supervision and take necessary measures to ensure student safety.</li>
+</ol>
+<h3>4. STUDENT SAFETY AND PARENTAL CONSENT</h3>
+<ol>
+<li>Institutions are responsible for obtaining necessary parental or guardian permissions wherever required for student participation.</li>
+<li>Appropriate supervision must be arranged for minors during workshops, events, visits, competitions and other activities.</li>
+<li>Separate permissions may be required for travel, photography, video recording, public appearances or publication of student work.</li>
+<li>InnovEd will communicate relevant activity requirements and safety instructions to participating institutions.</li>
+<li>Institutions must inform InnovEd of relevant safety, accessibility or logistical requirements before programme commencement.</li>
+</ol>
+<h3>5. PROGRAMMES AND EDUCATIONAL SERVICES</h3>
+<ol>
+<li>InnovEd may offer workshops, educational programmes, innovation challenges, competitions, leadership activities, training sessions and other learning opportunities.</li>
+<li>Programme content, schedules, eligibility, duration and delivery arrangements may vary.</li>
+<li>InnovEd reserves the right to modify, reschedule, postpone or discontinue activities when necessary due to operational, safety, technical or unforeseen circumstances.</li>
+<li>Participation in any specific programme may require separate confirmation.</li>
+<li>InnovEd aims to provide meaningful learning experiences but does not guarantee specific academic results, competition victories, admissions, placements or career outcomes.</li>
+</ol>
+<h3>6. INTELLECTUAL PROPERTY AND OWNERSHIP</h3>
+<ol>
+<li>The InnovEd name, logo, branding, website design, curriculum materials, original educational resources, presentations, documents and other proprietary content are protected by applicable intellectual property laws.</li>
+<li>No individual or institution may reproduce, distribute, sell, modify or commercially exploit InnovEd's proprietary materials without prior written permission.</li>
+<li>Original student-created work remains the property of its respective creators, subject to third-party rights and any separate written agreement.</li>
+<li>Permission must be obtained before using InnovEd's name, logo or identity for external promotional or commercial purposes.</li>
+<li>InnovEd reserves the right to protect its intellectual property against unauthorised use.</li>
+</ol>
+<h3>7. PHOTOGRAPHY, VIDEOGRAPHY AND PUBLICITY</h3>
+<ol>
+<li>InnovEd may document its activities for legitimate educational, administrative and promotional purposes.</li>
+<li>Identifiable photographs, videos, testimonials and personal information of students will only be used for publicity where the required permissions and consents have been obtained.</li>
+<li>Institutions must communicate any restrictions regarding photography, recording or publicity before the relevant activity.</li>
+<li>Registration alone does not constitute permission to publish student photographs, videos or personal information.</li>
+</ol>
+<h3>8. FEES AND FINANCIAL ARRANGEMENTS</h3>
+<ol>
+<li>Institutional registration does not automatically create any financial obligation.</li>
+<li>Applicable programme fees, payment schedules and other charges will be communicated separately before participation is confirmed.</li>
+<li>Refunds, cancellations and payment-related matters will be governed by the applicable programme-specific policy or written agreement.</li>
+<li>Institutions should make payments only through officially communicated and authorised payment channels.</li>
+</ol>
+<h3>9. CODE OF CONDUCT</h3>
+<p>All institutions and participants must:</p>
+<ul>
+<li>Maintain respectful and professional behaviour.</li>
+<li>Avoid harassment, discrimination, bullying and misconduct.</li>
+<li>Respect the rights, privacy and intellectual property of others.</li>
+<li>Avoid plagiarism, cheating and misrepresentation.</li>
+<li>Follow programme instructions and institutional safety requirements.</li>
+<li>Use InnovEd's resources and digital platforms responsibly.</li>
+</ul>
+<p>Serious or repeated violations may result in suspension or termination of participation.</p>
+<h3>10. PRIVACY AND DATA PROTECTION</h3>
+<ol>
+<li>InnovEd collects institutional and representative information for registration, communication, application assessment and programme administration.</li>
+<li>Information will be handled in accordance with the InnovEd Privacy Policy and applicable Indian data protection laws.</li>
+<li>Reasonable measures will be taken to protect information against unauthorised access, use, disclosure or alteration.</li>
+<li>Information will be shared only for legitimate purposes and in accordance with applicable requirements and the published Privacy Policy.</li>
+<li>Applicants may contact InnovEd to request correction or exercise applicable data-related rights.</li>
+</ol>
+<h3>11. WEBSITE AND PLATFORM SECURITY</h3>
+<ol>
+<li>Users must not misuse, disrupt, damage or attempt unauthorised access to InnovEd's website, systems or databases.</li>
+<li>Uploading malicious code, submitting fraudulent information or attempting to compromise platform security is prohibited.</li>
+<li>InnovEd reserves the right to restrict access where misuse, security threats or violations are identified.</li>
+<li>InnovEd may temporarily suspend website services for maintenance, upgrades or security reasons.</li>
+</ol>
+<h3>12. THIRD-PARTY SERVICES</h3>
+<p>The InnovEd website may contain links to external platforms, websites or third-party services.</p>
+<p>InnovEd does not control or guarantee the accuracy, security, availability or privacy practices of these external services. Users are encouraged to review their respective terms and policies.</p>
+<h3>13. CONFIDENTIALITY</h3>
+<ol>
+<li>Institutions and InnovEd are expected to respect confidential information exchanged during programme discussions and implementation.</li>
+<li>Confidential information must not be disclosed to unauthorised individuals without permission, except where legally required or otherwise permitted.</li>
+<li>Any specific confidentiality obligations may be established through a separate written agreement.</li>
+</ol>
+<h3>14. CANCELLATION, SUSPENSION AND TERMINATION</h3>
+<ol>
+<li>Institutions may withdraw their registration interest by contacting InnovEd through its official communication channels.</li>
+<li>InnovEd may suspend or discontinue participation in cases involving misconduct, breach of applicable terms, safety concerns, fraudulent information or operational necessity.</li>
+<li>Programme-specific cancellation and refund conditions will apply wherever relevant.</li>
+<li>Termination does not remove obligations already established under a separate written agreement.</li>
+</ol>
+<h3>15. LIMITATION OF LIABILITY</h3>
+<ol>
+<li>InnovEd will make reasonable efforts to provide educational services and activities with appropriate care.</li>
+<li>InnovEd does not guarantee uninterrupted website access or specific educational, academic, professional or competitive outcomes.</li>
+<li>InnovEd will not be responsible for losses arising from inaccurate information provided by an institution, unauthorised use of its systems or circumstances beyond its reasonable control.</li>
+<li>Nothing in these Terms excludes or limits any liability that cannot legally be excluded or limited under applicable law.</li>
+</ol>
+<h3>16. FORCE MAJEURE</h3>
+<p>InnovEd shall not be held responsible for delays or interruptions caused by circumstances beyond its reasonable control, including natural disasters, extreme weather, public emergencies, government restrictions, infrastructure failures, technical disruptions or other unforeseen events.</p>
+<p>Where reasonably possible, affected institutions will be informed of alternative arrangements.</p>
+<h3>17. AMENDMENTS AND UPDATES</h3>
+<p>InnovEd reserves the right to revise these Terms &amp; Conditions to reflect changes in its programmes, operations, services or applicable legal requirements.</p>
+<p>The latest version will be published on the official website with its updated date. Material changes affecting confirmed arrangements will be communicated where reasonably necessary.</p>
+<h3>18. GRIEVANCE REDRESSAL</h3>
+<p>For questions, complaints, concerns or requests relating to InnovEd's services, institutions may contact:</p>
+<p>Organisation: InnovEd</p>
+<p>InnovEd will make reasonable efforts to address grievances within an appropriate period.</p>
+<h3>19. SEVERABILITY AND ENTIRE AGREEMENT</h3>
+<p>If any provision of these Terms is found unenforceable, the remaining provisions shall continue to apply to the extent permitted by law.</p>
+<p>These Terms, together with the Privacy Policy, applicable Programme Guidelines and any separate written agreement, constitute the governing terms for the relevant services.</p>
+<h3>FINAL DECLARATION</h3>
+<p>By submitting an application or participating in an InnovEd programme, the institution's authorised representative confirms that:</p>
+<ul>
+<li>The information submitted is accurate to the best of their knowledge.</li>
+<li>They are authorised to represent the institution.</li>
+<li>They have read and understood these Terms &amp; Conditions.</li>
+<li>They acknowledge the applicable Privacy Policy and Programme Guidelines.</li>
+<li>They agree to follow the applicable safety, conduct and participation requirements.</li>
+</ul>
+<h2>PRIVACY POLICY</h2>
+<p class=u>Last Updated: 14 December 2026</p>
+<h3>1. Introduction</h3>
+<p>At InnovEd, we respect the privacy of educational institutions, their representatives, educators, students, parents and website visitors.</p>
+<p>This Privacy Policy explains how InnovEd collects, uses, stores, processes and protects information submitted through its website, institutional registration portal, programmes, workshops, events and other services.</p>
+<p>Our objective is to maintain a secure and trustworthy environment while ensuring that information is handled responsibly and transparently.</p>
+<h3>2. Information We Collect</h3>
+<p>InnovEd may collect the following categories of information:</p>
+<h4>A. Personal Information</h4>
+<ul>
+<li>Full name of the applicant.</li>
+<li>Professional designation.</li>
+<li>Official email address.</li>
+<li>Contact number.</li>
+</ul>
+<h4>B. Institutional Information</h4>
+<ul>
+<li>School or institution name.</li>
+<li>Institution category.</li>
+<li>Education board.</li>
+<li>Complete institutional address.</li>
+<li>Total number of students.</li>
+</ul>
+<h4>C. Communication Information</h4>
+<ul>
+<li>Institutional expectations.</li>
+<li>Preferred communication method.</li>
+<li>Information voluntarily provided during communication with InnovEd.</li>
+</ul>
+<h4>D. Technical Information</h4>
+<p>When users access our website, certain technical information may be collected through hosting services, security systems or analytics tools, where enabled. This may include browser type, device information, IP address and website usage information.</p>
+<h3>3. Purpose of Information Collection</h3>
+<p>Information may be collected and processed for the following purposes:</p>
+<ol>
+<li>Processing institutional registration applications.</li>
+<li>Verifying institutional and applicant information where necessary.</li>
+<li>Understanding institutional requirements and areas of interest.</li>
+<li>Communicating programme information, updates and opportunities.</li>
+<li>Coordinating workshops, educational programmes and institutional activities.</li>
+<li>Maintaining institutional records.</li>
+<li>Improving educational services and user experience.</li>
+<li>Addressing queries, requests, feedback and grievances.</li>
+<li>Maintaining website security and preventing fraudulent activity.</li>
+<li>Meeting applicable legal and regulatory requirements.</li>
+</ol>
+<p>InnovEd aims to collect only information reasonably necessary for these purposes.</p>
+<h3>4. Student and Children's Privacy</h3>
+<p>Student safety and privacy are among InnovEd's priorities.</p>
+<ol>
+<li>The general institutional registration form is intended to collect institutional and authorised representative information, not individual student records.</li>
+<li>Schools should not submit student names, personal contact details, photographs, identification documents or other sensitive information through the general registration form.</li>
+<li>Where a particular programme requires student information, InnovEd will communicate the specific requirement and applicable consent arrangements separately.</li>
+<li>Appropriate parental or guardian consent will be obtained wherever required before processing children's personal data.</li>
+<li>Student information will be handled only for legitimate programme-related purposes and subject to applicable legal requirements.</li>
+<li>InnovEd will take reasonable measures to protect children's privacy and prevent unauthorised disclosure or use.</li>
+</ol>
+<h3>5. How We Store and Protect Information</h3>
+<p>InnovEd takes reasonable technical and organisational measures to protect the information entrusted to it.</p>
+<p>These measures may include:</p>
+<ul>
+<li>Restricted access to institutional records.</li>
+<li>Secure authentication and access controls.</li>
+<li>Appropriate database security configurations.</li>
+<li>Secure website connections.</li>
+<li>Periodic review of access permissions.</li>
+<li>Reasonable safeguards against unauthorised access, alteration, loss or disclosure.</li>
+</ul>
+<p>Access to information will be limited to authorised personnel and service providers who require it for legitimate operational purposes.</p>
+<h3>6. Sharing of Information</h3>
+<p>InnovEd does not intend to sell institutional or personal information.</p>
+<p>Information may be shared in limited circumstances, including:</p>
+<ol>
+<li>With authorised InnovEd team members responsible for registration and programme coordination.</li>
+<li>With technology, hosting, database or communication service providers where necessary to operate our services.</li>
+<li>With programme partners where sharing is necessary for a confirmed activity and appropriately disclosed.</li>
+<li>Where required by applicable law, a competent authority or a valid legal process.</li>
+<li>Where necessary to protect the safety, rights or security of individuals and the organisation, subject to applicable law.</li>
+</ol>
+<h3>7. Data Retention</h3>
+<p>InnovEd will retain information only for as long as reasonably necessary for the purpose for which it was collected, or as required by applicable law.</p>
+<p>Information that is no longer required will be deleted or anonymised through an appropriate process, subject to legal, administrative and record-keeping requirements.</p>
+<h3>8. Your Privacy Rights</h3>
+<p>Subject to applicable law, individuals may have rights to:</p>
+<ul>
+<li>Request access to information relating to them.</li>
+<li>Request correction of inaccurate or incomplete information.</li>
+<li>Request deletion of information where legally applicable.</li>
+<li>Withdraw consent where processing is based on consent.</li>
+<li>Raise concerns regarding the handling of personal information.</li>
+</ul>
+<p>Requests may be submitted through InnovEd's official communication channels.</p>
+<h3>9. Cookies and Website Technologies</h3>
+<p>Our website may use cookies or similar technologies to improve functionality, security and user experience.</p>
+<p>Where such technologies are used, relevant information about their purpose and available controls will be provided.</p>
+<p>Users may manage cookies through their browser settings, subject to the effect this may have on certain website features.</p>
+<h3>10. Third-Party Websites</h3>
+<p>Our website may contain links to external websites, platforms or services.</p>
+<p>InnovEd is not responsible for the privacy practices, content or security of external websites. Users should review the privacy policies of those services before sharing information.</p>
+<h3>11. Data Security Incidents</h3>
+<p>If InnovEd becomes aware of an incident involving unauthorised access, disclosure, alteration or loss of personal information, it will take appropriate steps to investigate, contain and address the incident.</p>
+<p>Notifications will be made to affected individuals and relevant authorities wherever required by applicable law.</p>
+<h3>12. Changes to This Privacy Policy</h3>
+<p>InnovEd may revise this Privacy Policy to reflect changes in its operations, services, technology or legal requirements.</p>
+<p>The updated version will be published on the official website with a revised date.</p>
+<p><b>INNOVED - Learn. Create. Innovate. Lead.</b></p>
+<h2>DATA USAGE AND CONSENT POLICY</h2>
+<p class=u>Last Updated: 14 December 2026</p>
+<h3>1. Purpose of This Policy</h3>
+<p>InnovEd believes that information should be collected and used responsibly, transparently and only for legitimate purposes.</p>
+<p>This Data Usage and Consent Policy explains how information submitted by institutions and their authorised representatives may be used, processed, shared and protected.</p>
+<p>It also explains the permissions required before InnovEd uses information for additional purposes.</p>
+<h3>2. Information Covered Under This Policy</h3>
+<p>This policy applies to information submitted through:</p>
+<ul>
+<li>The InnovEd website.</li>
+<li>Institutional registration forms.</li>
+<li>Official email communication.</li>
+<li>Institutional enquiries.</li>
+<li>Programme registration and participation processes.</li>
+<li>Other official InnovEd communication channels.</li>
+</ul>
+<p>The information may include personal details of institutional representatives, institutional contact information, school details, programme interests and communication preferences.</p>
+<h3>3. Permitted Uses of Information</h3>
+<p>Information submitted to InnovEd may be used for:</p>
+<ol>
+<li>Processing and reviewing school applications.</li>
+<li>Communicating with institutional representatives.</li>
+<li>Understanding institutional requirements.</li>
+<li>Identifying relevant educational programmes and opportunities.</li>
+<li>Coordinating institutional meetings and discussions.</li>
+<li>Sharing relevant programme schedules and participation details.</li>
+<li>Maintaining administrative and institutional records.</li>
+<li>Improving programme planning and service delivery.</li>
+<li>Responding to enquiries and resolving concerns.</li>
+<li>Meeting legal and regulatory obligations.</li>
+</ol>
+<h3>4. Responsible Data Collection</h3>
+<p>InnovEd follows a data-minimisation approach.</p>
+<ol>
+<li>Only information reasonably required for the stated purpose should be collected.</li>
+<li>Applicants should not be asked to submit unnecessary personal information.</li>
+<li>Student-level personal information should not be collected through the general institutional registration form.</li>
+<li>Additional information may be requested only where genuinely necessary for a particular programme or activity.</li>
+<li>Information should be accurate and updated where necessary.</li>
+</ol>
+<h3>5. Consent and Authorisation</h3>
+<ol>
+<li>The applicant submitting an institutional registration form confirms that they are authorised to provide the information on behalf of the institution.</li>
+<li>The applicant confirms that the information submitted is accurate to the best of their knowledge.</li>
+<li>The applicant acknowledges that the information may be processed for registration, communication and institutional coordination purposes as described in the Privacy Policy.</li>
+<li>Where separate consent is legally required, InnovEd will obtain that consent before undertaking the relevant processing.</li>
+<li>Consent for unrelated promotional communication, public testimonials, photographs or media use will be requested separately wherever required.</li>
+</ol>
+<h3>6. Communication and Promotional Information</h3>
+<p>InnovEd may communicate with registered institutional representatives regarding:</p>
+<ul>
+<li>Application updates.</li>
+<li>Educational programmes.</li>
+<li>Workshops and training opportunities.</li>
+<li>Competitions and innovation initiatives.</li>
+<li>Leadership and development activities.</li>
+<li>Institutional meetings and programme coordination.</li>
+</ul>
+<p>However:</p>
+<ol>
+<li>Communication must remain relevant to the institutional relationship and the purposes described.</li>
+<li>Promotional or marketing communication that requires separate consent will be handled separately.</li>
+<li>Institutions or representatives may request that optional promotional communication be discontinued.</li>
+<li>Essential administrative communication relating to an existing application or confirmed programme may still be sent where appropriate.</li>
+</ol>
+<h3>7. Data Sharing and Disclosure</h3>
+<p>Information may be shared only where reasonably necessary for legitimate purposes, such as:</p>
+<ul>
+<li>Internal application review.</li>
+<li>Programme administration.</li>
+<li>Technical and hosting services.</li>
+<li>Confirmed institutional activities.</li>
+<li>Legal or regulatory requirements.</li>
+</ul>
+<p>InnovEd will not sell personal or institutional information to third parties.</p>
+<p>Information will not be disclosed for unrelated commercial purposes without an appropriate legal basis and required permissions.</p>
+<h3>8. Student Data and Additional Permissions</h3>
+<p>Where a programme requires the collection or use of student information:</p>
+<ol>
+<li>The purpose and nature of the information collection will be communicated separately.</li>
+<li>Necessary parental or guardian consent will be obtained where required by law.</li>
+<li>Only information necessary for the relevant programme will be requested.</li>
+<li>Access to student information will be appropriately restricted.</li>
+<li>Student photographs, videos, testimonials and identifiable work will not be used publicly without the required permissions.</li>
+<li>Information will not be used for unrelated advertising or commercial purposes without a valid legal basis and required consent.</li>
+</ol>
+<h3>9. Photographs, Videos and Student Work</h3>
+<p>InnovEd may document workshops, events, activities and institutional programmes.</p>
+<p>However:</p>
+<ol>
+<li>Photography and videography involving identifiable students will be subject to applicable permissions.</li>
+<li>Schools must communicate relevant media restrictions before an activity.</li>
+<li>Separate permissions will be obtained for promotional use of identifiable student images, videos and testimonials wherever required.</li>
+<li>Original student work will not automatically become the property of InnovEd merely because it is submitted or displayed during a programme.</li>
+<li>Any additional permission to publish or reproduce student work will be obtained separately where required.</li>
+</ol>
+<h3>10. Data Storage, Access and Security</h3>
+<ol>
+<li>Information will be stored using appropriate database and hosting services.</li>
+<li>Access will be restricted to authorised individuals who require it for legitimate purposes.</li>
+<li>Reasonable security measures will be implemented to protect information.</li>
+<li>Service providers handling information will be selected and managed with appropriate safeguards.</li>
+<li>Information will not knowingly be made publicly accessible without a legitimate reason and applicable permission.</li>
+</ol>
+<h3>11. Data Retention and Deletion</h3>
+<p>InnovEd will retain information for the period necessary to fulfil the purpose for which it was collected or to satisfy applicable legal obligations.</p>
+<p>Where information is no longer required, it will be deleted or anonymised through an appropriate process, subject to legal requirements.</p>
+<p>Individuals may submit requests concerning correction or deletion through InnovEd's official communication channels.</p>
+<h3>12. Withdrawal of Consent</h3>
+<p>Where information is processed on the basis of consent, individuals may withdraw that consent through InnovEd's official communication channels.</p>
+<p>Withdrawal will not affect the lawfulness of processing undertaken before withdrawal.</p>
+<p>Withdrawal may affect InnovEd's ability to provide certain optional services or activities that depend on the relevant information or permission.</p>
+<p>Where processing is required under another lawful basis, withdrawal of consent will not automatically require cessation of that processing.</p>
+<h3>13. Accuracy and Responsibility</h3>
+<p>Applicants and institutional representatives are responsible for providing accurate and authorised information.</p>
+<p>InnovEd may request clarification or correction where information appears incomplete, inaccurate or inconsistent.</p>
+<h3>14. Policy Updates</h3>
+<p>InnovEd may update this policy to reflect changes in its data practices, programmes, technology or applicable legal requirements.</p>
+<p>The latest version will be made available through the official website.</p>
+<p><b>INNOVED - Responsible Data. Responsible Innovation.</b></p>
+<h2>PROGRAMME GUIDELINES</h2>
+<p class=u>Last Updated: 14 December 2026</p>
+<h3>1. Introduction</h3>
+<p>InnovEd aims to create meaningful educational experiences that encourage creativity, innovation, critical thinking, practical learning and leadership among students.</p>
+<p>These Programme Guidelines establish the general expectations and responsibilities of institutions, educators, students and programme representatives participating in InnovEd activities.</p>
+<p>Our commitment is to provide an environment where every learner can explore, experiment, collaborate and develop skills while maintaining safety, dignity and mutual respect.</p>
+<h3>2. Scope of Programmes</h3>
+<p>InnovEd may organise and facilitate:</p>
+<ul>
+<li>Experiential learning programmes.</li>
+<li>Artificial Intelligence and emerging technology sessions.</li>
+<li>Coding and programming activities.</li>
+<li>Robotics and STEM workshops.</li>
+<li>Graphic design and digital creativity sessions.</li>
+<li>Video editing and animation activities.</li>
+<li>Entrepreneurship and design thinking programmes.</li>
+<li>Leadership and communication activities.</li>
+<li>Innovation challenges and project-based learning.</li>
+<li>Competitions, debates and student engagement activities.</li>
+<li>Other educational and developmental initiatives.</li>
+</ul>
+<p>The scope, format and duration of each programme will be communicated separately.</p>
+<h3>3. Institutional Responsibilities</h3>
+<p>Participating institutions are expected to:</p>
+<ol>
+<li>Nominate an authorised institutional coordinator.</li>
+<li>Provide accurate institutional and coordination information.</li>
+<li>Facilitate communication between InnovEd and the institution.</li>
+<li>Obtain the necessary approvals before confirming participation.</li>
+<li>Ensure appropriate student supervision.</li>
+<li>Communicate relevant safety, accessibility and logistical requirements.</li>
+<li>Obtain necessary parental or guardian permissions.</li>
+<li>Support students in following the applicable programme rules.</li>
+<li>Inform InnovEd promptly about any concerns or incidents.</li>
+<li>Coordinate programme schedules and participation requirements.</li>
+</ol>
+<h3>4. Student Participation</h3>
+<p>Students participating in InnovEd programmes are expected to:</p>
+<ol>
+<li>Participate actively and responsibly.</li>
+<li>Treat fellow students, educators and programme representatives respectfully.</li>
+<li>Follow instructions provided by authorised coordinators.</li>
+<li>Respect different opinions, backgrounds and abilities.</li>
+<li>Avoid bullying, harassment, discrimination and inappropriate behaviour.</li>
+<li>Respect the intellectual property and original work of others.</li>
+<li>Maintain academic honesty and avoid plagiarism.</li>
+<li>Use digital tools and learning resources responsibly.</li>
+<li>Follow applicable safety instructions.</li>
+<li>Maintain appropriate conduct during online and offline activities.</li>
+</ol>
+<h3>5. Safe Learning Environment</h3>
+<p>InnovEd is committed to maintaining a safe, inclusive and supportive environment.</p>
+<p>The following behaviour is strictly prohibited:</p>
+<ul>
+<li>Bullying or harassment.</li>
+<li>Discrimination or intimidation.</li>
+<li>Physical or verbal abuse.</li>
+<li>Unauthorised sharing of personal information.</li>
+<li>Misuse of technology or digital platforms.</li>
+<li>Disruptive or unsafe conduct.</li>
+<li>Plagiarism, cheating or fraudulent representation.</li>
+<li>Any conduct that threatens the safety or dignity of another participant.</li>
+</ul>
+<p>Serious incidents may result in suspension or removal from an activity.</p>
+<h3>6. Child Safeguarding</h3>
+<p>Where programmes involve minors:</p>
+<ol>
+<li>Institutions must ensure appropriate supervision and safeguarding arrangements.</li>
+<li>Required parental or guardian consent must be obtained before participation.</li>
+<li>Students must not be asked to share unnecessary personal information.</li>
+<li>Programme representatives must maintain professional and appropriate boundaries.</li>
+<li>Unauthorised one-to-one communication with minors through personal channels should be avoided.</li>
+<li>Any safeguarding concern must be reported promptly through the appropriate institutional or InnovEd channel.</li>
+<li>Photography, videography, travel and external participation must follow the relevant permission requirements.</li>
+<li>Student safety must take priority over programme schedules or operational convenience.</li>
+</ol>
+<h3>7. Attendance and Participation</h3>
+<ol>
+<li>Students are expected to attend activities according to the communicated schedule.</li>
+<li>Institutions should inform InnovEd about expected participation and any changes.</li>
+<li>Attendance requirements may differ depending on the programme.</li>
+<li>Certificates, awards or participation recognition, where offered, may be subject to specific eligibility and attendance criteria communicated in advance.</li>
+<li>InnovEd reserves the right to modify participation arrangements for operational or safety reasons.</li>
+</ol>
+<h3>8. Learning Resources and Technology</h3>
+<ol>
+<li>Students must use learning resources, devices and digital platforms responsibly.</li>
+<li>Any required equipment or software will be communicated before the relevant activity.</li>
+<li>Students must not misuse, damage or attempt unauthorised access to equipment, accounts or systems.</li>
+<li>Personal devices must be used only as permitted by the institution and programme coordinators.</li>
+<li>AI tools and other digital resources must be used responsibly and transparently.</li>
+<li>Students must not submit plagiarised, misleading or falsely represented work as their own.</li>
+</ol>
+<h3>9. Projects and Intellectual Property</h3>
+<ol>
+<li>Students are encouraged to develop original ideas and creative projects.</li>
+<li>Students retain ownership of their original work, subject to applicable third-party rights and separate written agreements.</li>
+<li>InnovEd's educational resources, curriculum materials and proprietary content must not be reproduced or commercially distributed without permission.</li>
+<li>Any public display, publication or promotional use of student projects will be subject to the necessary permissions.</li>
+<li>Students must acknowledge third-party resources, references and tools used in their work.</li>
+</ol>
+<h3>10. Photography, Recording and Media</h3>
+<ol>
+<li>Photography and videography may take place during selected activities.</li>
+<li>Applicable institutional and parental permissions must be obtained before recording or using identifiable student images for publicity.</li>
+<li>Students and institutions must respect any photography restrictions communicated for a particular activity.</li>
+<li>Recordings must not be circulated or published without appropriate permission.</li>
+<li>Media-related consent may be requested through a separate form or authorisation process.</li>
+</ol>
+<h3>11. Online Programme Guidelines</h3>
+<p>For online activities:</p>
+<ol>
+<li>Participants must use the official meeting links and platforms communicated by InnovEd.</li>
+<li>Participants should maintain respectful conduct during virtual sessions.</li>
+<li>Unauthorised recording, screenshots or distribution of session content is prohibited where restricted by the programme.</li>
+<li>Meeting links and access credentials must not be shared with unauthorised individuals.</li>
+<li>Students should participate under appropriate institutional or parental supervision, as applicable.</li>
+<li>Participants must follow the platform's safety and usage requirements.</li>
+</ol>
+<h3>12. Offline Events, Visits and Competitions</h3>
+<p>For physical activities, events, visits and competitions:</p>
+<ol>
+<li>Institutions must ensure necessary permissions and supervision.</li>
+<li>Travel and transportation arrangements will be communicated separately.</li>
+<li>Students must follow venue-specific safety requirements.</li>
+<li>Participants must respect event organisers, venues, equipment and fellow attendees.</li>
+<li>Any special participation, travel, accommodation or emergency requirements will be communicated separately.</li>
+<li>Institutions must inform InnovEd about relevant safety, accessibility or logistical considerations through an appropriate confidential process where necessary.</li>
+</ol>
+<h3>13. Certificates, Awards and Recognition</h3>
+<ol>
+<li>Certificates, awards and recognition may be offered for selected programmes.</li>
+<li>Eligibility criteria will be communicated for the relevant activity.</li>
+<li>Recognition may depend on attendance, participation, completion of tasks or other stated requirements.</li>
+<li>Participation does not automatically guarantee an award, certificate, selection or external opportunity.</li>
+<li>InnovEd reserves the right to verify eligibility and participation before issuing recognition.</li>
+</ol>
+<h3>14. Programme Modifications and Cancellations</h3>
+<p>InnovEd may modify, reschedule, postpone or cancel activities due to:</p>
+<ul>
+<li>Operational requirements.</li>
+<li>Insufficient participation.</li>
+<li>Technical difficulties.</li>
+<li>Venue or resource availability.</li>
+<li>Safety concerns.</li>
+<li>Government restrictions.</li>
+<li>Extreme weather or other unforeseen circumstances.</li>
+</ul>
+<p>Affected institutions will be informed wherever reasonably possible.</p>
+<p>Any fee, refund or cancellation arrangement will follow the applicable programme-specific policy or written agreement.</p>
+<h3>15. Reporting Concerns and Grievances</h3>
+<p>Students, parents, educators and institutional representatives may report:</p>
+<ul>
+<li>Safety concerns.</li>
+<li>Inappropriate behaviour.</li>
+<li>Harassment or discrimination.</li>
+<li>Privacy-related concerns.</li>
+<li>Misconduct by participants.</li>
+<li>Programme-related complaints.</li>
+<li>Any other concern affecting a participant's well-being.</li>
+</ul>
+<p>Reports will be taken seriously and handled appropriately, with due regard to confidentiality, fairness and the safety of those involved.</p>
+<h3>16. Non-Compliance</h3>
+<p>Failure to follow these guidelines may result in:</p>
+<ol>
+<li>Verbal or written warnings.</li>
+<li>Restriction from specific activities.</li>
+<li>Suspension of participation.</li>
+<li>Removal from an event or programme.</li>
+<li>Further action where required by applicable law or institutional policy.</li>
+</ol>
+<p>The nature of the response will depend on the seriousness of the incident and the relevant circumstances.</p>
+<h3>17. Updates to Programme Guidelines</h3>
+<p>InnovEd may update these guidelines to reflect changes in educational activities, programme requirements, safety practices or applicable laws.</p>
+<p>Institutions and participants will be informed of relevant changes where reasonably necessary.</p>
+<h3>18. Acknowledgement</h3>
+<p>By participating in an InnovEd programme, institutions and their authorised representatives acknowledge that they have reviewed these Programme Guidelines and agree to follow the applicable requirements.</p>
+<p>Institutions are responsible for communicating relevant guidelines to participating students, educators and parents or guardians.</p>
+<p><b>INNOVED</b></p>
+<p>Learn. Create. Innovate. Lead.</p>
+<p><b>Building a Safe Space for Every Young Innovator.</b></p>
+</template>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbx65FT8-yA5qJp0N5F-KTQcNVYH3yPR3nXQgGnyFSb-PItZQyXYlDcQL62SymmE7Up8/exec';            // <-- EDIT HERE
+const MAX_MB=4, OK=['application/pdf','image/png','image/jpeg'];
+const YNP=['Yes','No','Partially'];
+/* Field: [key,label,type,options,required,extra]  types: text email tel number select seg multi area file check */
+/* Field: [key,label,type,options,required]  types: text email tel number select seg area check. Keys must match Code.gs headers */
+const TC_LINE='<a href="#" data-tc class=tcl>I accept all the Terms &amp; Conditions, Privacy Policy, Data Usage Policy and Programme Guidelines (click to read), and I confirm that the information provided is accurate and that I am authorised to submit this application on behalf of my institution.</a>';
+const SECTIONS=[
+ {t:'Personal Information',f:[['RepName','Full Name','text',0,1],['Designation','Designation','select',['School Chairman','Trustee','Principal','Vice Principal','Senior Teacher','Educator','Other'],1],['DesigOther','Please specify your designation','text',0,1,{showIf:['Designation','Other']}],['Mobile','Contact Number','tel',0,1],['RepEmail','Email Address','email',0,1],['Age','Age','number'],['Experience','Years of Experience','number']]},
+ {t:'About Your Institution',f:[['Name','School Name','text',0,1],['Category','School Category','seg',['Government','Private','Other'],1],['Board','Education Board','seg',['CBSE','ICSE','State Board','Other'],1],
+  ['Email','Official Email ID','email',0,1],['Phone','Contact Number','tel',0,1],['Students','Total Number of Students','number',0,1],['Address','Complete School Address','area',0,1]]},
+ {t:'Expectations & Communication',f:[['Expect','What does your institution expect from InnovEd?','area',0,1],['Contact','How would you prefer us to communicate with your institution?','seg',['Email','Phone Call','WhatsApp','Online Meeting'],1]]},
+ {t:'Review & Submit',review:1,f:[['Consent',TC_LINE,'check',0,1]]}
+];
+/* Terms popup: text lives in <template id=tc> at the bottom of the page (EDIT HERE there) */
+function tc(){const m=document.createElement('div');m.className='md';
+ m.innerHTML='<div class=mp role=dialog aria-modal=true><div class=mh><b>Terms, Policies &amp; Guidelines</b><button class=g id=tx>Close</button></div><div class=mb>'+document.getElementById('tc').innerHTML+'</div><div class=mf><button class=g id=tc2>Close</button><button id=ta>Accept and Close</button></div></div>';
+ document.body.appendChild(m);const k=e=>{if(e.key=='Escape')x()},x=()=>{m.remove();document.removeEventListener('keydown',k)};document.addEventListener('keydown',k);
+ m.querySelector('#tx').onclick=m.querySelector('#tc2').onclick=x;m.onclick=e=>{if(e.target===m)x()};m.querySelector('#ta').onclick=()=>{D.Consent=true;x();render()}}
+function reviewHtml(){return SECTIONS.filter(x=>!x.review&&x.f.some(f=>f[2]!=='html'&&f[2]!=='check')).map(x=>`<div class=rv><div class=rh><b>${x.t}</b><a href="#" data-e="${SECTIONS.indexOf(x)}">Edit</a></div>`+x.f.filter(visible).map(f=>{const v=D[f[0]];return`<div class=rr><span>${f[1]}</span><b>${esc(Array.isArray(v)?v.join(', '):v)||'-'}</b></div>`}).join('')+'</div>').join('')}
+const D={files:[]};let step=-1;const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function visible(f){const x=f[5]&&f[5].showIf;if(!x)return 1;return new RegExp('^('+x[1]+')$').test(D[x[0]]||'')}
+function field(f){const[k,l,t,o,r,x]=f;if(!visible(f))return'';if(t==='html')return'<div class=full>'+l+'</div>';if(x&&x.def&&D[k]===undefined)D[k]=x.def;const v=D[k]??'';
+ const lab=`<label>${l}${r?' <b>*</b>':''}</label>`,full=(t==='area'||t==='multi'||t==='check')?' full':'';let i;
+ if(t==='select')i=`<select data-k="${k}"><option value="">Select…</option>${o.map(a=>`<option ${v==a?'selected':''}>${a}</option>`)}</select>`;
+ else if(t==='area')i=`<textarea rows=3 data-k="${k}">${esc(v)}</textarea>`;
+ else if(t==='seg')i=`<div class=seg>${o.map(a=>`<span data-s="${k}" class="${v==a?'on':''}">${a}</span>`).join('')}</div>`;
+ else if(t==='multi')i=`<div class=seg>${o.map(a=>`<span class="chip ${(D[k]||[]).includes(a)?'on':''}" data-m="${k}">${a}</span>`).join('')}</div>`;
+ else if(t==='check')return`<div class="full"><label style="font-weight:500"><input type=checkbox data-k="${k}" ${v?'checked':''} style="width:auto"> ${l}${r?' <b>*</b>':''}</label><div class=em id="e-${k}"></div></div>`;
+ else if(t==='file')i=`<input type=file data-f="${k}" accept=".pdf,.png,.jpg,.jpeg">`+(D.files.find(z=>z.type==k)?`<div class=note>✓ ${esc(D.files.find(z=>z.type==k).name)}</div>`:'');
+ else i=`<input type="${t}" data-k="${k}" value="${esc(v)}" ${t=='number'?'min=0':''}>`;
+ return`<div class="${full}">${lab}${i}<div class=em id="e-${k}"></div></div>`}
+function render(){
+ if(step<0){app.innerHTML=`<div class=hero><canvas id=globe width=360 height=360></canvas><span class=fl style="background:#7c5cff;right:4%;top:30px"> AI</span><span class=fl style="background:#ff5c8a;right:22%;top:150px;animation-delay:-1s"> Data</span><span class=fl style="background:#00c2a8;right:2%;top:240px;animation-delay:-2s"> Robotics</span><span class=fl style="background:#ffb020;right:26%;top:20px;animation-delay:-3s"> Cyber</span><div class=brand>INNOVED · INSTITUTIONAL PARTNERSHIPS</div><h1>Let's Build the <em>Future of Learning</em> Together.</h1><p>Register your institution to begin a professional association with InnovEd — structured programmes in AI, data, robotics and project-based learning for schools.</p><button id=go>Begin Your School Partnership Journey →</button><div class=pills><span class=chip> ~3 minutes</span><span class=chip> Secure</span><span class=chip> Authorised reps only</span></div></div>`;$('#go').onclick=()=>{step=0;render()};return}
+ if(step>=SECTIONS.length)return;const S=SECTIONS[step];
+ app.innerHTML=`<div class=brand>INNOVED</div><div class=steps>${SECTIONS.map((_,i)=>`<b class="${i<step?'dn':i==step?'cur':''}" data-g="${i}" style="--c:${AC[i]}" title="${SECTIONS[i].t}">${i<step?'✓':IC[i]}</b>`).join('')}</div>
+ <div class=card style="--a:${AC[step]}"><div class=note>Step ${step+1} of ${SECTIONS.length} · ${Math.round(step/SECTIONS.length*100)}% complete</div><h2>${S.t}</h2>${S.review?'<p class=note>Check your details (use Edit to change anything), accept the terms, then submit.</p>'+reviewHtml()+'<div class=grid style="margin-top:14px">'+S.f.map(field).join('')+'</div>':'<div class=grid>'+S.f.map(field).join('')+'</div>'}
+ <div class=nav><button class=g id=bk ${step?'':'disabled'}>← Back</button><button id=nx>${step==SECTIONS.length-1?'Submit Application':'Continue →'}</button></div><div class=em id=gl></div></div>`;
+ app.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{if(+e.dataset.g<step){step=+e.dataset.g;render()}});
+ app.querySelectorAll('[data-tc]').forEach(e=>e.onclick=ev=>{ev.preventDefault();tc()});
+ app.querySelectorAll('[data-e]').forEach(e=>e.onclick=ev=>{ev.preventDefault();step=+e.dataset.e;render()});
+ app.querySelectorAll('[data-k]').forEach(e=>e.oninput=e.onchange=()=>{D[e.dataset.k]=e.type=='checkbox'?e.checked:e.value;if(['Designation','CompLab'].includes(e.dataset.k))keep()});
+ app.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{D[e.dataset.s]=e.textContent;keep()});
+ app.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{const a=D[e.dataset.m]=D[e.dataset.m]||[],t=e.textContent,i=a.indexOf(t);i<0?a.push(t):a.splice(i,1);e.classList.toggle('on')});
+ app.querySelectorAll('[data-f]').forEach(e=>e.onchange=()=>file(e));
+ $('#bk').onclick=()=>{step--;render()};$('#nx').onclick=next}
+function keep(){const y=scrollY;render();scrollTo(0,y)}
+function file(e){const f=e.files[0];if(!f)return;const m=$('#e-'+e.dataset.f);
+ if(!OK.includes(f.type)||f.size>MAX_MB*1048576){e.value='';alert('Only PDF/PNG/JPG up to '+MAX_MB+' MB are accepted.');return}
+ const r=new FileReader();r.onload=()=>{D.files=D.files.filter(z=>z.type!=e.dataset.f);D.files.push({type:e.dataset.f,name:f.name,mime:f.type,data:r.result.split(',')[1]});keep()};r.readAsDataURL(f)}
+function validate(){let ok=1;SECTIONS[step].f.forEach(f=>{const[k,l,t,o,r,x]=f;if(!visible(f))return;const el=$('#e-'+k);let m='';const v=D[k];
+ if(r&&(t=='check'?!v:!String(v||'').trim()))m='Required';else if(t=='email'&&v&&!/^\S+@\S+\.\S+$/.test(v))m='Invalid email';
+ else if(t=='tel'&&v&&!/^[+\d][\d\s-]{6,14}$/.test(v))m='Invalid number';else if(x&&x.re&&v&&!x.re.test(v))m=x.msg;
+ if(el)el.textContent=m;if(m)ok=0});
+ 
+ $('#gl')&&($('#gl').textContent=ok?'':'Please complete the highlighted fields.');if(!ok){const q=[...document.querySelectorAll('.em')].find(x=>x.textContent);q&&q.scrollIntoView({block:'center',behavior:'smooth'})}return ok}
+async function next(){if(!validate())return;if(step<SECTIONS.length-1){step++;render();scrollTo(0,0);return}
+ const b=$('#nx');b.disabled=1;b.textContent='Submitting…';
+ const P={...D};if(P.Designation==='Other'&&P.DesigOther)P.Designation='Other - '+P.DesigOther;
+ try{const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({action:'submit',data:P})})).json();if(!r.ok)throw r.error;
+  app.innerHTML=`<div class=hero><div class=brand>INNOVED</div><svg width=96 height=96 viewBox="0 0 52 52"><circle cx=26 cy=26 r=24 fill=none stroke=#12a47a stroke-width=3 stroke-dasharray=151 stroke-dashoffset=151 style="animation:dr .8s forwards"/><path d="M14 27l8 8 16-17" fill=none stroke=#12a47a stroke-width=4 stroke-linecap=round stroke-dasharray=40 stroke-dashoffset=40 style="animation:dr .6s .6s forwards"/></svg><h1>Thank you.</h1><p>Your application is <b>PENDING REVIEW</b>. Reference ID: <b>${r.regId}</b>.${r.duplicate?' This institution was already registered; you were added as an additional representative.':''} Our team will contact you.</p></div>`;step=99;confetti()}
+ catch(e){b.disabled=0;b.textContent='Submit Application';$('#gl').textContent='Could not submit: '+e}}
+/* ---------------- ADMIN (#admin) ---------------- */
+const ST=['PENDING REVIEW','Under Review','Additional Information Required','Verified','Approved','Rejected'];let A,KEY;
+async function adm(a,x={}){return(await fetch(API_URL,{method:'POST',body:JSON.stringify({action:a,key:KEY,...x})})).json()}
+function admin(){app.innerHTML=`<div class=brand>INNOVED ADMIN</div><h1>Administration</h1><div class=card><label>Admin key</label><input type=password id=ak><br><br><button id=al>Sign in</button><div class=em id=ae></div></div>`;
+ $('#al').onclick=async()=>{KEY=$('#ak').value;const r=await adm('list');if(!r.ok){$('#ae').textContent='Unauthorised';return}A=r;dash()}}
+function cnt(a,k){const m={};a.forEach(r=>m[r[k]||'—']=(m[r[k]||'—']||0)+1);return Object.entries(m).map(([k,v])=>`<span class=chip>${esc(k)}: ${v}</span>`).join(' ')}
+function dash(){const q=($('#q')||{value:''}).value.toLowerCase(),fs=($('#fs')||{}).value||'',fb=($('#fb')||{}).value||'';
+ const L=A.schools.filter(s=>(!q||(s.Name+s.RegID).toLowerCase().includes(q))&&(!fs||s.Category==fs)&&(!fb||s.Board==fb));
+ const c=t=>A.schools.filter(s=>s.Status==t).length,uniq=k=>[...new Set(A.schools.map(s=>s[k]))].filter(Boolean);
+ app.innerHTML=`<div class=brand>INNOVED ADMIN</div><h1>Institutions</h1><div class=stats>${[['Total',A.schools.length],['Pending',c(ST[0])],['Under review',c(ST[1])],['Verified',c(ST[3])],['Approved',c(ST[4])],['Students',A.schools.reduce((a,s)=>a+(+s.Students||0),0)]].map(x=>`<div class=stat><b>${x[1]}</b>${x[0]}</div>`).join('')}</div>
+ <p class=note>Boards: ${cnt(A.schools,'Board')}<br>Categories: ${cnt(A.schools,'Category')}</p>
+ <div class=grid><input id=q placeholder="Search name or Registration ID" value="${esc(q)}"><select id=fs><option value="">All categories</option>${uniq('Category').map(x=>`<option ${x==fs?'selected':''}>${esc(x)}</option>`)}</select><select id=fb><option value="">All boards</option>${uniq('Board').map(x=>`<option ${x==fb?'selected':''}>${x}</option>`)}</select><button id=ex>Export CSV (Excel-ready)</button></div>
+ <div class=ov><table><tr><th>ID<th>School<th>Category<th>Board<th>Students<th>Status<th></tr>${L.map(s=>`<tr><td>${s.RegID}<td>${esc(s.Name)}<td>${esc(s.Category)}<td>${s.Board}<td>${s.Students}<td><select data-id="${s.RegID}">${ST.map(t=>`<option ${t==s.Status?'selected':''}>${t}</option>`)}</select><td><a href="#" data-v="${s.RegID}">Profile</a></tr><tr id="p-${s.RegID}" hidden><td colspan=7></tr>`).join('')}</table></div>`;
+ ['q','fs','fb'].forEach(i=>$('#'+i).oninput=()=>{const p=$('#q').selectionStart;dash();$('#q').focus()});
+ app.querySelectorAll('[data-id]').forEach(e=>e.onchange=async()=>{const n=prompt('Note (optional)')||'';const r=await adm('status',{regId:e.dataset.id,status:e.value,note:n});if(r.ok){A=await adm('list');dash()}else alert(r.error)});
+ app.querySelectorAll('[data-v]').forEach(e=>e.onclick=ev=>{ev.preventDefault();const id=e.dataset.v,w=$('#p-'+id),f=a=>A[a].filter(r=>r.RegID==id);
+  w.hidden=!w.hidden;w.firstChild.innerHTML=[['reps','Representatives'],['interests','Interests']].map(([a,n])=>`<b>${n}</b><pre class=note style="white-space:pre-wrap">${esc(f(a).map(r=>JSON.stringify(r)).join('\n'))}</pre>`).join('')});
+ $('#ex').onclick=()=>{const h=Object.keys(L[0]||{}),csv='\ufeff'+[h,...L.map(r=>h.map(k=>r[k]))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='innoved-schools.csv';a.click()}}
+/* ---- UX extras: accents, cursor spotlight, confetti. EDIT HERE: AC = colour per step, IC = icon per step ---- */
+var AC=['#7c5cff','#ff5c8a','#00a88f','#ff9f1c','#2d9bff','#b45cff','#12a47a'],IC=['1','2','3','4','5','6','7'];
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const r=document.createElement('i'),k=b.getBoundingClientRect();r.style.cssText=`position:absolute;left:${e.clientX-k.left}px;top:${e.clientY-k.top}px;width:10px;height:10px;margin:-5px;border-radius:50%;background:#fff8;animation:rp .6s forwards`;b.appendChild(r);setTimeout(()=>r.remove(),600)});
+document.head.insertAdjacentHTML('beforeend','<style>@keyframes rp{to{transform:scale(40);opacity:0}}</style>');
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas');c.id='cf';document.body.appendChild(c);const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const P=Array.from({length:160},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:Math.random()*-14-2,s:4+Math.random()*7,c:AC[Math.random()*AC.length|0],r:Math.random()*6}));let f=0;
+ (function t(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.3;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.fillStyle=p.c;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillRect(0,0,p.s,p.s*.6);x.restore()});++f<150?requestAnimationFrame(t):c.remove()})()}
+/* ===== HIGH-GRAPHICS LAYER (EDIT HERE: N = particle count, globe size = canvas width/height in hero) ===== */
+(function(){
+const bg=document.createElement('canvas');bg.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none';document.body.prepend(bg);
+const g=bg.getContext('2d'),M={x:-999,y:-999};let W,H;const N=matchMedia('(max-width:700px)').matches?45:95,P=[];
+function size(){W=bg.width=innerWidth;H=bg.height=innerHeight}size();addEventListener('resize',size);
+for(let i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,r:1+Math.random()*2});
+const acc=()=>AC[step]||'#7c5cff';
+(function loop(){g.clearRect(0,0,W,H);const c=acc();g.strokeStyle=c;g.fillStyle=c;
+ P.forEach((p,i)=>{const dx=p.x-M.x,dy=p.y-M.y,d=Math.hypot(dx,dy)||1;if(d<150){p.vx+=dx/d*.1;p.vy+=dy/d*.1}
+  p.vx=p.vx*.985+(Math.random()-.5)*.03;p.vy=p.vy*.985+(Math.random()-.5)*.03;p.x=(p.x+p.vx+W)%W;p.y=(p.y+p.vy+H)%H;
+  g.globalAlpha=.75;g.beginPath();g.arc(p.x,p.y,p.r,0,6.3);g.fill();
+  for(let j=i+1;j<N;j++){const q=P[j],l=Math.hypot(p.x-q.x,p.y-q.y);if(l<125){g.globalAlpha=(1-l/125)*.4;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke()}}
+  if(d<200){g.globalAlpha=(1-d/200)*.6;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(M.x,M.y);g.stroke()}});
+ requestAnimationFrame(loop)})();
+/* 3D globe of dots: reacts to mouse */
+window.globe=function(){const c=document.getElementById('globe');if(!c)return;const x=c.getContext('2d'),S=360,pts=[];
+ for(let i=0;i<360;i++){const y=1-2*i/359,r=Math.sqrt(1-y*y),t=i*2.39996;pts.push([Math.cos(t)*r,y,Math.sin(t)*r])}
+ let a=0;(function f(){if(!document.body.contains(c))return;a+=.006+(M.x/W-.5)*.02;const tl=.35+(M.y/H-.5)*.8,ca=Math.cos(a),sa=Math.sin(a),ct=Math.cos(tl),st=Math.sin(tl);
+  x.clearRect(0,0,S,S);
+  pts.map(p=>{const X=p[0]*ca-p[2]*sa,Z0=p[0]*sa+p[2]*ca;return[X,p[1]*ct-Z0*st,p[1]*st+Z0*ct]}).sort((u,v)=>u[2]-v[2]).forEach(([X,Y,Z])=>{
+   const s=(Z+1)/2;x.fillStyle=`hsl(${250+X*70+Y*50},95%,${55+s*22}%)`;x.globalAlpha=.2+s*.8;x.beginPath();x.arc(S/2+X*135,S/2+Y*135,.8+s*2.8,0,6.3);x.fill()});
+  x.globalAlpha=.5;x.strokeStyle='#ffb020';x.lineWidth=1.5;x.beginPath();x.ellipse(S/2,S/2,165,48,tl*2+a,0,6.3);x.stroke();
+  requestAnimationFrame(f)})()};
+/* cursor ring, 3D card tilt, magnetic buttons */
+const cur=document.createElement('div');cur.id='cur';document.body.appendChild(cur);
+document.addEventListener('pointermove',e=>{M.x=e.clientX;M.y=e.clientY;cur.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
+ cur.style.opacity=e.pointerType==='touch'?0:1;cur.style.background=acc();cur.classList.toggle('big',!!(e.target.closest&&e.target.closest('button,.chip,.seg span,select,a')));
+ const c=e.target.closest&&e.target.closest('.card'),b=e.target.closest&&e.target.closest('button');
+ document.querySelectorAll('.card').forEach(k=>{if(k!==c)k.style.transform=''});document.querySelectorAll('button').forEach(k=>{if(k!==b)k.style.transform=''});
+ if(c&&e.pointerType!=='touch'){const r=c.getBoundingClientRect();c.style.transform=`perspective(1100px) rotateY(${((e.clientX-r.left)/r.width-.5)*3}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*3}deg)`}
+ if(b&&e.pointerType!=='touch'){const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.22}px,${(e.clientY-r.top-r.height/2)*.35}px) scale(1.05)`}});
+/* staggered field reveal only when the step changes; animated stat counters */
+let last=-2;const _r=render;render=function(){_r();const c=document.querySelector('.card'),same=last===step;last=step;if(!same)scrollTo(0,0);
+ if(c&&same)c.style.animation='none';if(c&&!same)document.querySelectorAll('.grid>*').forEach((e,i)=>e.style.animation=`up .5s ${i*45}ms both`);globe()};
+const _d=dash;dash=function(){_d();document.querySelectorAll('.stat b').forEach(b=>{const n=+b.textContent;if(!n)return;let i=0;const t=setInterval(()=>{i=Math.min(n,i+Math.ceil(n/25));b.textContent=i;if(i>=n)clearInterval(t)},30)})};
+})();
+location.hash==='#admin'?admin():render();
+</script></body></html>
